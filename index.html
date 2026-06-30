@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather API</title>
+</head>
+<body onload="fetchGeo()">
+
+<div id="show"></div>
+
+</body>
+
+<script>
+    let lat;
+    let lon;
+    let acu;
+
+    const getLocation = () => {
+
+        if (!navigator.geolocation) {
+            result.innerHTML = "Geolocation not supported.";
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+
+                // lat = Math.round(position.coords.latitude * 10000) / 10000;
+                // lon = Math.round(position.coords.longitude * 10000) / 10000;
+
+                lat = `${position.coords.latitude}`;
+                lon = `${position.coords.longitude}`;
+                acu = `${position.coords.accuracy}`;
+
+                console.log(`Latitude: ${lat}  Longitude: ${lon}  Accuracy: ${acu}`);
+
+            },
+            (error) => {
+
+                result.innerHTML = error.message;
+
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+
+    };
+
+    getLocation();
+
+    const cWeather = async () => {
+        try {
+            // const ur = "https://api.openweathermap.org/data/4.0/onecall/current?lat=8.174211913288705&lon=4.265992115378889&units=metric&lang=en&appid=544f33ac7bf825b5ad682f69f61addb7"
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=03de46d37a6abc21b01dcbbb6a08d7eb`
+            const response = await fetch(url)
+            // console.log(response);
+            const newResponse = await response.json()
+            console.log(newResponse);
+                const temperature = Math.floor(`${newResponse.main.temp}`);
+                const rTemp = Math.floor(`${newResponse.main.feels_like}`);
+                show.innerHTML += `
+                <h4> Accuracy: ${acu}</h4>
+                <h5> Latitude: ${newResponse.coord.lat}</h5>
+                <h5>Longitude: ${newResponse.coord.lon}</h5>
+                <h5>Country: ${newResponse.sys.country}</h5>
+                <h5>Location: ${newResponse.name}</h5>
+                <h5>Temperature: ${temperature} <sup>o</sup>C</h5>
+                <h5>Feels like: ${rTemp} <sup>o</sup>C</h5>
+                <h5>Humidity: ${newResponse.main.humidity}%</h5>
+                <h5>Wind Speed: ${newResponse.wind.speed} m/s</h5>
+
+            `
+
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    const fetchGeo = () => {
+        setTimeout(() => {
+            cWeather();
+        }, 8000)
+    }
+
+</script>
+
+</html>
